@@ -1,59 +1,143 @@
+import { useRef, useEffect } from "react";
 import { PlacedWord } from "../types";
 
 interface Props {
   grid: (string | null)[][];
   words: PlacedWord[];
-  selectedNumber: number | null;
-  onSelectNumber: (n: number | null) => void;
+  userEntries: (string | null)[][];
+  selectedCell: { row: number; col: number } | null;
+  direction: "across" | "down";
+  revealed: boolean;
+  incorrectCells: Set<string>;
+  onCellClick: (row: number, col: number) => void;
+  onCellInput: (row: number, col: number, letter: string) => void;
+  onBackspace: () => void;
+  onArrowKey: (key: string) => void;
+  onTabToNextWord: () => void;
+  onToggleDirection: () => void;
 }
 
-function CrosswordGrid({ grid, words, selectedNumber, onSelectNumber }: Props) {
-  const rows = grid.length;
+function CrosswordGrid({
+  grid,
+  words,
+  userEntries,
+  selectedCell,
+  direction,
+  revealed,
+  incorrectCells,
+  onCellClick,
+  onCellInput,
+  onBackspace,
+  onArrowKey,
+  onTabToNextWord,
+  onToggleDirection,
+}: Props) {
+  const gridRef = useRef<HTMLDivElement>(null);
   const cols = grid[0]?.length ?? 0;
 
-  // Build a lookup: (row, col) → clue number (if a word starts there)
+  // Keep focus on the grid whenever a cell is selected
+  useEffect(() => {
+    if (selectedCell && gridRef.current) {
+      gridRef.current.focus();
+    }
+  }, [selectedCell]);
+
+  // Number map: (row,col) → clue number
   const numberMap = new Map<string, number>();
   for (const w of words) {
     const key = `${w.row},${w.col}`;
-    if (!numberMap.has(key)) {
-      numberMap.set(key, w.number);
-    }
+    if (!numberMap.has(key)) numberMap.set(key, w.number);
   }
 
-  // Build a set of highlighted cells for the selected clue
+  // Highlighted cells for the active word
   const highlightedCells = new Set<string>();
-  if (selectedNumber !== null) {
-    for (const w of words) {
-      if (w.number === selectedNumber) {
+  if (selectedCell) {
+    let active: PlacedWord | null = null;
+
+    // Try current direction first, then the other
+    for (const dir of [direction, direction === "across" ? "down" : "across"] as const) {
+      for (const w of words) {
+        if (w.direction !== dir) continue;
+        const dr = dir === "down" ? 1 : 0;
+        const dc = dir === "across" ? 1 : 0;
         for (let i = 0; i < w.word.length; i++) {
-          const r = w.direction === "down" ? w.row + i : w.row;
-          const c = w.direction === "across" ? w.col + i : w.col;
-          highlightedCells.add(`${r},${c}`);
+          if (
+            w.row + dr * i === selectedCell.row &&
+            w.col + dc * i === selectedCell.col
+          ) {
+            active = w;
+            break;
+          }
         }
+        if (active) break;
+      }
+      if (active) break;
+    }
+
+    if (active) {
+      const dr = active.direction === "down" ? 1 : 0;
+      const dc = active.direction === "across" ? 1 : 0;
+      for (let i = 0; i < active.word.length; i++) {
+        highlightedCells.add(`${active.row + dr * i},${active.col + dc * i}`);
       }
     }
   }
 
-  const handleCellClick = (r: number, c: number) => {
-    const key = `${r},${c}`;
-    const num = numberMap.get(key);
-    if (num !== undefined) {
-      onSelectNumber(num === selectedNumber ? null : num);
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!selectedCell) return;
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      onTabToNextWord();
+      return;
+    }
+    if (e.key === " ") {
+      e.preventDefault();
+      onToggleDirection();
+      return;
+    }
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      onBackspace();
+      return;
+    }
+    if (e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      onArrowKey(e.key);
+      return;
+    }
+    if (/^[a-zA-Z]$/.test(e.key)) {
+      e.preventDefault();
+      onCellInput(selectedCell.row, selectedCell.col, e.key);
     }
   };
 
   return (
     <div className="grid-wrapper">
+      <div className="direction-indicator">
+        Typing:{" "}
+        <strong>{direction === "across" ? "Across →" : "Down ↓"}</strong>
+        <span className="direction-hint">(Space to switch · Tab for next word)</span>
+      </div>
+
       <div
+        ref={gridRef}
         className="grid"
         style={{ gridTemplateColumns: `repeat(${cols}, 48px)` }}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
       >
         {grid.map((row, r) =>
           row.map((cell, c) => {
             const key = `${r},${c}`;
             const num = numberMap.get(key);
             const isEmpty = cell === null;
+            const isSelected =
+              selectedCell?.row === r && selectedCell?.col === c;
             const isHighlighted = highlightedCells.has(key);
+            const isIncorrect = incorrectCells.has(key);
+            const userLetter = userEntries[r]?.[c] ?? "";
+            const displayLetter = revealed ? cell : userLetter;
 
             return (
               <div
@@ -61,14 +145,18 @@ function CrosswordGrid({ grid, words, selectedNumber, onSelectNumber }: Props) {
                 className={[
                   "cell",
                   isEmpty && "empty",
-                  isHighlighted && "highlighted",
+                  isSelected && "selected",
+                  isHighlighted && !isSelected && "highlighted",
+                  isIncorrect && "incorrect",
                 ]
                   .filter(Boolean)
                   .join(" ")}
-                onClick={() => handleCellClick(r, c)}
+                onClick={() => !isEmpty && onCellClick(r, c)}
               >
-                {num !== undefined && <span className="cell-number">{num}</span>}
-                {!isEmpty && cell}
+                {num !== undefined && (
+                  <span className="cell-number">{num}</span>
+                )}
+                {!isEmpty && displayLetter}
               </div>
             );
           })

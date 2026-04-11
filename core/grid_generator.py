@@ -2,12 +2,12 @@
 Crossword grid generator.
 
 Takes a list of {"word": ..., "clue": ...} dicts and places as many as
-possible into a grid of the requested size, favouring intersections.
+possible into a grid of the requested size, favoring intersections.
 
-Returns a dict ready to be serialised as JSON:
+Returns a dict ready to be serialized as JSON:
 {
-    "grid":   [[char | None, ...], ...],   # 2‑D array (rows × cols)
-    "words":  [                             # placed‑word metadata
+    "grid":   [[char | None, ...], ...],   # 2-D array (rows x cols)
+    "words":  [                             # placed-word metadata
         {
             "word":      "TIGER",
             "clue":      "Striped big cat",
@@ -53,8 +53,8 @@ class GridBuilder:
     # Public API
     # ------------------------------------------------------------------
     def build(self, word_clues: list[dict]) -> dict:
-        """Place words and return the serialisable result dict."""
-        # Sort longest‑first so big words anchor the grid
+        """Place words and return the serializable result dict."""
+        # Sort longest-first so big words anchor the grid
         candidates = sorted(word_clues, key=lambda wc: len(wc["word"]), reverse=True)
 
         for wc in candidates:
@@ -71,7 +71,7 @@ class GridBuilder:
                 self._place(word, clue, row, col, direction)
 
         self._assign_numbers()
-        return self._serialise()
+        return self._serialize()
 
     # ------------------------------------------------------------------
     # Placement helpers
@@ -79,7 +79,7 @@ class GridBuilder:
     def _fits(self, word: str, row: int, col: int, dr: int, dc: int) -> int:
         """
         Return an overlap score ≥ 0 if *word* can be placed starting at
-        (row, col) moving in direction (dr, dc).  Return ‑1 if it cannot.
+        (row, col) moving in direction (dr, dc).  Return -1 if it cannot.
         """
         length = len(word)
         end_r = row + dr * (length - 1)
@@ -90,7 +90,7 @@ class GridBuilder:
             return -1
 
         # Perpendicular direction for side-neighbor checks
-        perp_dr, perp_dc = dc, dr  # swap: across→check up/down, down→check left/right
+        perp_dr, perp_dc = dc, dr  # swap: across->check up/down, down->check left/right
 
         overlap = 0
         for i, ch in enumerate(word):
@@ -167,10 +167,10 @@ class GridBuilder:
         self.placed.append(PlacedWord(word=word, clue=clue, row=row, col=col, direction=direction))
 
     # ------------------------------------------------------------------
-    # Numbering & serialisation
+    # Numbering & serialization
     # ------------------------------------------------------------------
     def _assign_numbers(self) -> None:
-        """Assign standard crossword numbering (top‑left → bottom‑right)."""
+        """Assign standard crossword numbering (top-left -> bottom-right)."""
         # Collect every cell where at least one word starts
         start_positions: set[tuple[int, int]] = set()
         for pw in self.placed:
@@ -189,7 +189,7 @@ class GridBuilder:
         for pw in self.placed:
             pw.number = number_at[(pw.row, pw.col)]
 
-    def _serialise(self) -> dict:
+    def _serialize(self) -> dict:
         return {
             "grid": self.cells,
             "words": [
@@ -227,7 +227,7 @@ def score_grid(result: dict, height: int, width: int) -> float:
     filled = sum(1 for row in grid for cell in row if cell is not None)
     fill_ratio = filled / total_cells
 
-    # --- word count (normalise: 6+ words in a 7×7 is great) ---
+    # --- word count (normalize: 6+ words in a 7x7 is great) ---
     target_words = max(height, width)  # reasonable target
     word_count_score = min(len(words) / target_words, 1.0)
 

@@ -122,6 +122,64 @@ body {
   font-style: italic;
 }
 
+/* ── Controls ────────────────────────────────────── */
+.clue-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 240px;
+  max-width: 320px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.controls button {
+  padding: 0.5rem 1.2rem;
+  background: transparent;
+  color: #2b2420;
+  border: 1px solid #a89880;
+  border-radius: 0;
+  font-size: 0.85rem;
+  font-family: "Lora", "Georgia", serif;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.controls button:hover:not(:disabled) {
+  background: #e8dcc4;
+  border-color: #2b2420;
+}
+
+.controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Solved banner ───────────────────────────────── */
+.solved-banner {
+  text-align: center;
+  font-family: "Playfair Display", "Georgia", serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: #2b2420;
+  margin-top: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.grid-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 /* ── Crossword layout ────────────────────────────── */
 .crossword-container {
   display: flex;
@@ -140,10 +198,29 @@ body {
   align-items: center;
 }
 
+.direction-indicator {
+  text-align: center;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  color: #6b5e52;
+}
+
+.direction-indicator strong {
+  color: #2b2420;
+}
+
+.direction-hint {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  color: #a89880;
+  font-style: italic;
+}
+
 .grid {
   display: inline-grid;
   gap: 0;
   border: 2px solid #2b2420;
+  outline: none;
 }
 
 .cell {
@@ -163,12 +240,44 @@ body {
   transition: background 0.15s;
 }
 
+.cell:not(.empty) {
+  cursor: pointer;
+}
+
 .cell.empty {
   background: #2b2420;
 }
 
+.cell.selected {
+  background: #c8b89a;
+  outline: 2px solid #2b2420;
+  outline-offset: -2px;
+}
+
 .cell.highlighted {
   background: #e8dcc4;
+}
+
+.cell.incorrect {
+  color: #8b2020;
+}
+
+.cell.incorrect::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: none;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    #8b2020 calc(50% - 1px),
+    #8b2020 calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+  pointer-events: none;
 }
 
 .cell-number {
@@ -183,9 +292,6 @@ body {
 
 /* ── Clue list ───────────────────────────────────── */
 .clues {
-  flex: 1;
-  min-width: 240px;
-  max-width: 320px;
 }
 
 .clues h2 {

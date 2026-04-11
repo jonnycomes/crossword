@@ -50,7 +50,7 @@ _MOCK_POOL: list[dict] = [
     {"word": "GARDEN", "clue": "Plot for growing flowers"},
     {"word": "BREEZE", "clue": "Gentle wind"},
     {"word": "SALMON", "clue": "Fish that swims upstream to spawn"},
-    {"word": "PARROT", "clue": "Colourful talking bird"},
+    {"word": "PARROT", "clue": "Colorful talking bird"},
 ]
 
 _cache: dict[str, list[dict]] = {}

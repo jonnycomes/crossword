@@ -2,11 +2,11 @@ import { PlacedWord } from "../types";
 
 interface Props {
   words: PlacedWord[];
-  selectedNumber: number | null;
-  onSelectClue: (n: number) => void;
+  activeWord: PlacedWord | null;
+  onSelectClue: (word: PlacedWord) => void;
 }
 
-function ClueList({ words, selectedNumber, onSelectClue }: Props) {
+function ClueList({ words, activeWord, onSelectClue }: Props) {
   const across = words
     .filter((w) => w.direction === "across")
     .sort((a, b) => a.number - b.number);
@@ -15,6 +15,11 @@ function ClueList({ words, selectedNumber, onSelectClue }: Props) {
     .filter((w) => w.direction === "down")
     .sort((a, b) => a.number - b.number);
 
+  const isActive = (w: PlacedWord) =>
+    activeWord !== null &&
+    w.number === activeWord.number &&
+    w.direction === activeWord.direction;
+
   return (
     <div className="clues">
       <h2>Across</h2>
@@ -22,8 +27,8 @@ function ClueList({ words, selectedNumber, onSelectClue }: Props) {
         {across.map((w) => (
           <li
             key={`a-${w.number}`}
-            className={w.number === selectedNumber ? "active" : ""}
-            onClick={() => onSelectClue(w.number)}
+            className={isActive(w) ? "active" : ""}
+            onClick={() => onSelectClue(w)}
           >
             <span className="clue-number">{w.number}.</span>
             {w.clue}
@@ -36,8 +41,8 @@ function ClueList({ words, selectedNumber, onSelectClue }: Props) {
         {down.map((w) => (
           <li
             key={`d-${w.number}`}
-            className={w.number === selectedNumber ? "active" : ""}
-            onClick={() => onSelectClue(w.number)}
+            className={isActive(w) ? "active" : ""}
+            onClick={() => onSelectClue(w)}
           >
             <span className="clue-number">{w.number}.</span>
             {w.clue}
