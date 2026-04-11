@@ -1,0 +1,235 @@
+/* ── Reset & base ─────────────────────────────────── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Lora", "Georgia", "Times New Roman", serif;
+  background: #f2ead8;
+  color: #2b2420;
+  min-height: 100vh;
+}
+
+/* ── App shell ───────────────────────────────────── */
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+/* ── Header ──────────────────────────────────────── */
+.header {
+  text-align: center;
+  margin-bottom: 0.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px double #2b2420;
+}
+
+.header h1 {
+  font-family: "Playfair Display", "Georgia", serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: #2b2420;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.header p {
+  margin-top: 0.4rem;
+  color: #6b5e52;
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+/* ── Dateline ────────────────────────────────────── */
+.header::after {
+  content: "";
+  display: block;
+  margin-top: 0.75rem;
+  border-bottom: 1px solid #c4b9a8;
+}
+
+/* ── Theme input ─────────────────────────────────── */
+.theme-input {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin: 1.5rem 0 2rem;
+}
+
+.theme-input input {
+  width: 320px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #a89880;
+  border-radius: 0;
+  font-size: 1rem;
+  font-family: "Lora", "Georgia", serif;
+  outline: none;
+  background: #faf5e8;
+  color: #2b2420;
+  transition: border-color 0.2s;
+}
+
+.theme-input input::placeholder {
+  color: #a89880;
+  font-style: italic;
+}
+
+.theme-input input:focus {
+  border-color: #2b2420;
+}
+
+.theme-input button {
+  display: inline-grid;
+  padding: 0.6rem 1.4rem;
+  background: #2b2420;
+  color: #f2ead8;
+  border: none;
+  border-radius: 0;
+  font-size: 0.95rem;
+  font-family: "Lora", "Georgia", serif;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: background 0.2s;
+}
+
+.theme-input button .btn-label {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.theme-input button:hover:not(:disabled) {
+  background: #4a3f36;
+}
+
+.theme-input button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Error ───────────────────────────────────────── */
+.error {
+  text-align: center;
+  color: #8b2020;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+/* ── Crossword layout ────────────────────────────── */
+.crossword-container {
+  display: flex;
+  gap: 2.5rem;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-top: 1rem;
+  border-top: 1px solid #c4b9a8;
+}
+
+/* ── Grid ────────────────────────────────────────── */
+.grid-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.grid {
+  display: inline-grid;
+  gap: 0;
+  border: 2px solid #2b2420;
+}
+
+.cell {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #2b2420;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-family: "Lora", "Georgia", serif;
+  position: relative;
+  user-select: none;
+  background: #faf5e8;
+  color: #2b2420;
+  transition: background 0.15s;
+}
+
+.cell.empty {
+  background: #2b2420;
+}
+
+.cell.highlighted {
+  background: #e8dcc4;
+}
+
+.cell-number {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: #2b2420;
+  line-height: 1;
+}
+
+/* ── Clue list ───────────────────────────────────── */
+.clues {
+  flex: 1;
+  min-width: 240px;
+  max-width: 320px;
+}
+
+.clues h2 {
+  font-family: "Playfair Display", "Georgia", serif;
+  font-size: 1.15rem;
+  font-weight: 900;
+  margin-bottom: 0.4rem;
+  color: #2b2420;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid #2b2420;
+}
+
+.clues ul {
+  list-style: none;
+  margin-bottom: 1.5rem;
+}
+
+.clues li {
+  padding: 0.3rem 0.4rem;
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #4a3f36;
+  border-bottom: 1px solid #ddd2c0;
+  transition: background 0.15s;
+}
+
+.clues li:last-child {
+  border-bottom: none;
+}
+
+.clues li:hover {
+  background: #e8dcc4;
+}
+
+.clues li.active {
+  background: #ddd2c0;
+  font-weight: 700;
+}
+
+.clue-number {
+  font-weight: 900;
+  margin-right: 0.3rem;
+  color: #2b2420;
+}
