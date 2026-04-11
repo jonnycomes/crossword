@@ -8,7 +8,7 @@ A crossword puzzle generator and player. Enter a theme, and the app uses Google'
 
 ## How It Works
 
-1. **Theme → Words & Clues** — Vertex AI generates ~50 themed words with crossword-style clues
+1. **Theme → Words & Clues** — Vertex AI generates a collection of words with crossword-style clues relating to the theme
 2. **Grid Algorithm** — A greedy placement engine builds a 7×7 grid, scoring candidates on fill ratio, word count, direction balance, and intersections
 3. **Play** — Interactive grid with keyboard navigation, clue highlighting, and answer checking
 

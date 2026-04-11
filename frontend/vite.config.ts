@@ -7,6 +7,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/generate": "http://localhost:8000",
+      "/theme-status": "http://localhost:8000",
     },
   },
 });

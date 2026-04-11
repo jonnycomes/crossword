@@ -263,7 +263,7 @@ def generate_grid(
     word_clues: list[dict],
     height: int,
     width: int,
-    attempts: int = 20,
+    attempts: int = 50,
 ) -> dict:
     """
     Generate *attempts* candidate grids (shuffling word order each time)

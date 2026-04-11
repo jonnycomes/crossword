@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from core.crossword_build import build
+from core.crossword_build import build, needs_refresh
 
 app = FastAPI(title="Crossword Generator API")
 
@@ -19,6 +19,11 @@ GRID_WIDTH = 7
 
 class GenerateRequest(BaseModel):
     theme: str
+
+
+@app.post("/theme-status")
+def theme_status(request: GenerateRequest):
+    return {"needs_refresh": needs_refresh(request.theme)}
 
 
 @app.post("/generate")

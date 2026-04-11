@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { CrosswordData, PlacedWord } from "./types";
-import { generateCrossword } from "./services/api";
+import { generateCrossword, checkThemeStatus } from "./services/api";
 import Header from "./components/Header";
 import ThemeInput from "./components/ThemeInput";
 import CrosswordGrid from "./components/CrosswordGrid";
@@ -10,6 +10,7 @@ import Controls from "./components/Controls";
 function App() {
   const [crossword, setCrossword] = useState<CrosswordData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("Generating...");
   const [error, setError] = useState<string | null>(null);
 
   /* ── Play state ─────────────────────────────────── */
@@ -27,6 +28,7 @@ function App() {
   /* ── Generate ───────────────────────────────────── */
   const handleGenerate = async (theme: string) => {
     setLoading(true);
+    setLoadingMessage("Generating...");
     setError(null);
     setCrossword(null);
     setSelectedCell(null);
@@ -35,6 +37,10 @@ function App() {
     setIncorrectCells(new Set());
 
     try {
+      const status = await checkThemeStatus(theme);
+      if (status.needs_refresh) {
+        setLoadingMessage("Generating a new batch of clues...");
+      }
       const data = await generateCrossword(theme);
       setCrossword(data);
       setUserEntries(
@@ -288,7 +294,7 @@ function App() {
   return (
     <div className="app">
       <Header />
-      <ThemeInput onGenerate={handleGenerate} loading={loading} />
+      <ThemeInput onGenerate={handleGenerate} loading={loading} loadingMessage={loadingMessage} />
 
       {error && <p className="error">{error}</p>}
 
