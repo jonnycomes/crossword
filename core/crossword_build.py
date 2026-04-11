@@ -1,5 +1,12 @@
-from .ai import generate_words_and_clues
+import os
+
 from .grid_generator import generate_grid
+
+# DEV_MODE=1 uses the mock word pool instead of calling Vertex AI.
+if os.getenv("DEV_MODE", "").strip() in ("1", "true", "yes"):
+    from .mock_ai import generate_words_and_clues
+else:
+    from .ai import generate_words_and_clues
 
 
 def build(theme: str, grid_height: int, grid_width: int) -> dict:

@@ -5,7 +5,7 @@ import vertexai
 from vertexai.generative_models import GenerativeModel
 
 # -----------------------------------------------------------------
-# Vertex AI setup — initialized once at module load.
+# Vertex AI setup — initialised once at module load.
 # -----------------------------------------------------------------
 vertexai.init(project="crossword-493016", location="us-central1")
 _model = GenerativeModel("gemini-2.5-flash-lite")
@@ -47,7 +47,6 @@ def generate_words_and_clues(theme: str, num_words: int = 50) -> list[dict]:
     key = theme.strip().lower()
 
     if key in _cache:
-        # Return a shuffled copy so each grid attempt gets variety.
         result = list(_cache[key])
         random.shuffle(result)
         return result
