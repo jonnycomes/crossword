@@ -171,21 +171,23 @@ class GridBuilder:
     # ------------------------------------------------------------------
     def _assign_numbers(self) -> None:
         """Assign standard crossword numbering (top‑left → bottom‑right)."""
-        # Build a set of (row, col, direction) for quick lookup
-        starts: dict[tuple[int, int, str], PlacedWord] = {}
+        # Collect every cell where at least one word starts
+        start_positions: set[tuple[int, int]] = set()
         for pw in self.placed:
-            starts[(pw.row, pw.col, pw.direction)] = pw
+            start_positions.add((pw.row, pw.col))
 
+        # Walk the grid in reading order and assign sequential numbers
+        number_at: dict[tuple[int, int], int] = {}
         num = 1
         for r in range(self.height):
             for c in range(self.width):
-                used = False
-                for d in ("across", "down"):
-                    if (r, c, d) in starts:
-                        starts[(r, c, d)].number = num
-                        used = True
-                if used:
+                if (r, c) in start_positions:
+                    number_at[(r, c)] = num
                     num += 1
+
+        # Apply the number to every placed word
+        for pw in self.placed:
+            pw.number = number_at[(pw.row, pw.col)]
 
     def _serialise(self) -> dict:
         return {
@@ -261,7 +263,7 @@ def generate_grid(
     word_clues: list[dict],
     height: int,
     width: int,
-    attempts: int = 100,
+    attempts: int = 20,
 ) -> dict:
     """
     Generate *attempts* candidate grids (shuffling word order each time)
